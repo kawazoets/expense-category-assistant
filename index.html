@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expense Category Assistant</title>
+
+<style>
+body { font-family: Arial; background:#f5f6fa; padding:30px;}
+.container { max-width:900px; margin:auto; background:white; padding:25px; border-radius:12px; box-shadow:0 0 10px rgba(0,0,0,0.1);}
+h1 { margin-bottom:10px;}
+input, select, textarea { width:100%; padding:10px; margin-top:10px; border:1px solid #ddd; border-radius:6px;}
+button { width:100%; margin-top:20px; padding:12px; background:#007BFF; color:white; border:none; border-radius:8px; cursor:pointer;}
+button:hover { background:#0056b3;}
+.result { margin-top:25px; padding:15px; background:#f1f3f6; border-radius:10px;}
+.section { margin-top:15px;}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>Expense Category Assistant</h1>
+<p>Singapore-based claim classification tool (EN → JP)</p>
+
+<input id="input" placeholder="Grab, Grab delivery, Lalamove, DHL, NTUC, Shopee">
+
+<select id="item">
+<option value="auto">Auto</option>
+<option value="food">Food</option>
+<option value="stationery">Stationery</option>
+<option value="equipment">Equipment</option>
+</select>
+
+<select id="party">
+<option value="unknown">Not sure</option>
+<option value="internal">Internal only</option>
+<option value="external">External</option>
+</select>
+
+<textarea id="memo" placeholder="optional memo"></textarea>
+
+<button onclick="run()">Suggest Category</button>
+
+<div id="output" class="result"></div>
+
+</div>
+
+<script>
+
+function run() {
+
+let input = document.getElementById("input").value.toLowerCase();
+let item = document.getElementById("item").value;
+let party = document.getElementById("party").value;
+
+let result = "";
+let jp = "";
+let note = "";
+let risk = "";
+
+if (input.includes("grab delivery") || input.includes("foodpanda")) {
+  result = "Meal";
+  jp = "食事代 / 会議費 / 福利厚生費";
+  note = "Delivery is meal-related, not transport";
+  risk = "External participants → 会議費 or 交際費";
+}
+else if (input.includes("grab") || input.includes("gojek") || input.includes("taxi")) {
+  result = "Transport";
+  jp = "交通費 / 旅費交通費";
+  note = "Ride-hailing treated as taxi";
+}
+else if (input.includes("lalamove")) {
+  result = "Logistics";
+  jp = "配送費 / 外注費 / 運搬費";
+  note = "Goods delivery, not people";
+  risk = "May be outsourcing classification";
+}
+else if (input.includes("dhl") || input.includes("fedex")) {
+  result = "Courier";
+  jp = "通信運搬費 / 発送費";
+  note = "Shipping service";
+}
+else if (input.includes("ntuc")) {
+  if (item === "food") {
+    result = "Retail Food";
+    jp = "会議費 / 食事代";
+  } else {
+    result = "Retail Supply";
+    jp = "消耗品費";
+  }
+}
+else if (input.includes("shopee") || input.includes("lazada")) {
+  result = "Online Purchase";
+  jp = "備品 / 消耗品費";
+}
+else {
+  result = "Unknown";
+  jp = "要確認";
+}
+
+document.getElementById("output").innerHTML =
+"<div class='section'><b>Detected:</b> " + result + "</div>" +
+"<div class='section'><b>JP Candidates:</b> " + jp + "</div>" +
+"<div class='section'><b>Note:</b> " + note + "</div>" +
+"<div class='section'><b>Risk:</b> " + risk + "</div>";
+
+}
+
+</script>
+
+</body>
+</html>
